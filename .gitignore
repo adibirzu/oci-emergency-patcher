@@ -1,0 +1,27 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+dist/
+build/
+*.egg-info/
+
+# Runtime data is tenancy-local and must never be pushed.
+var/
+reports/
+state/
+*.inventory.json
+*.inventory.ini
+*.log
+
+# Secrets and operator-specific config.
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+oci_api_key*
+config.local.*
+

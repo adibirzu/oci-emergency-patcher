@@ -1,0 +1,80 @@
+# Copy this file to config.local.yaml and fill in values for your tenancy.
+# Keep config.local.yaml local. Do not push it to GitHub.
+
+scope:
+  profile: "${OCI_PROFILE:-DEFAULT}"
+  auth: "auto"
+  config_file: "${OCI_CONFIG_FILE:-~/.oci/config}"
+  regions:
+    - "${OCI_REGION:-eu-frankfurt-1}"
+  compartment_ids: []
+  include_subcompartments: true
+
+campaign:
+  name: "Emergency kernel patching"
+  # Add any CVEs you want to scan. CLI flags can override this:
+  #   oci-emergency-patcher scan --cve CVE-2026-31431 --cve CVE-2026-43284
+  # or:
+  #   oci-emergency-patcher scan --cve-file cves.txt
+  cves:
+    - "CVE-2026-31431"
+    - "CVE-2026-43284"
+    - "CVE-2026-43500"
+  severity_filter:
+    - "HIGH"
+    - "CRITICAL"
+
+remediation:
+  # Demo/lab only. In production, prefer OCI OS Management Hub patch jobs.
+  environment_type: "demo"
+  start_stopped: false
+  stop_started: true
+  run_updates: false
+  reboot: true
+  package_manager_policy: "full-os-update"
+  ssh:
+    private_key_path: "${SSH_PRIVATE_KEY_PATH:-}"
+    users:
+      - "opc"
+      - "ubuntu"
+      - "oracle"
+      - "cloud-user"
+      - "admin"
+    connect_timeout_seconds: 20
+  access:
+    auto_select_public_jump_host: true
+    jump_host_name_patterns:
+      - "jump"
+      - "bastion"
+    use_oci_bastion_service: true
+    console_connection_guidance: true
+
+cloud_agent:
+  # Enables the OCI services needed for end-to-end demos.
+  desired_plugins:
+    - "Vulnerability Scanning"
+    - "OS Management Hub Agent"
+    - "Cloud Guard Workload Protection"
+    - "Compute Instance Monitoring"
+    - "Compute Instance Run Command"
+    - "Management Agent"
+    - "Custom Logs Monitoring"
+
+integrations:
+  vss:
+    # Adds Host Scan Recipe and Host Scan Target coverage details to reports.
+    include_configuration: true
+  os_management_hub:
+    # Adds managed-instance status, security update counts, kernel versions,
+    # reboot-required state, and CVE-related package details when available.
+    enrich_scan: true
+    include_package_details: true
+    package_classification:
+      - "SECURITY"
+    max_packages_per_instance: 50
+
+output:
+  directory: "var/reports"
+  mask_ocids: true
+  showoci_markdown: true
+  json: true
